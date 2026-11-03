@@ -613,7 +613,7 @@
   const CREDITOS_HOJAS = window.CREDITOS_HOJAS_ARBOLES || {};
 
   for (const a of ARBOLES) {
-    a.grupo = "Árboles";
+    a.grupo = "Árboles de alineación";
     a.fuente = "curso";
     a.fotos = { planta: `img/${a.id}-planta.jpg`, hoja: CREDITOS_HOJAS[a.id] ? `img/${a.id}-hoja.jpg` : "" };
     a.creditos = {};
