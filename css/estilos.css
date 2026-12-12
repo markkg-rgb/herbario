@@ -255,6 +255,26 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--verde-
 .visor-pie { position: fixed; bottom: calc(18px + env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; color: rgba(255,255,255,.85); font-size: .85rem; font-weight: 500; margin: 0; }
 
 /* ---------- Jugar ---------- */
+/* Apartados: qué especies entran en los juegos */
+.secciones-juego { max-width: 520px; margin: 0 auto 18px; }
+.secciones-juego h2 { font-size: 1rem; font-weight: 600; margin: 0 4px 10px; }
+.secciones-lista { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding: 4px 4px 8px; margin: 0 -4px; }
+.secciones-lista::-webkit-scrollbar { display: none; }
+.seccion {
+  flex: 0 0 136px; scroll-snap-align: start; text-align: left; display: flex; flex-direction: column; gap: 2px;
+  background: var(--blanco); border-radius: var(--r-lg); padding: 8px 8px 12px; box-shadow: var(--sombra);
+  border: 2px solid transparent; transition: transform .2s, border-color .2s, background .2s;
+}
+.seccion .foto { aspect-ratio: 4 / 3; border-radius: 16px; margin-bottom: 6px; }
+.seccion .mosaico { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; margin-bottom: 6px; }
+.seccion .mosaico .foto { aspect-ratio: auto; border-radius: 0; margin: 0; }
+.seccion b { font-size: .86rem; line-height: 1.2; padding: 0 2px; }
+.seccion small { font-size: .7rem; opacity: .75; padding: 0 2px; }
+.seccion .mini-barra { height: 4px; border-radius: 4px; background: rgba(127,127,127,.22); margin: 6px 2px 0; overflow: hidden; }
+.seccion .mini-barra span { display: block; height: 100%; background: currentColor; opacity: .8; border-radius: 4px; }
+.seccion.activa { background: var(--verde); color: var(--blanco); border-color: var(--verde); }
+.seccion:active { transform: scale(.96); }
+.jugando-con { margin: 0 4px -4px; font-size: .85rem; opacity: .85; }
 .juegos { display: grid; gap: 16px; max-width: 520px; margin: 0 auto; }
 .juego-tarjeta {
   text-align: left; border-radius: var(--r-xl); padding: 24px; display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: center;

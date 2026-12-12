@@ -1312,14 +1312,19 @@
   function menuJuegos() {
     pararTemporizador();
     cabeceraJuego(false);
-    const recMemory = ls.get("recordMemory", null);
-    const recQuiz = ls.get("recordQuiz", null);
+    const recMemory = ls.get(recordDe("recordMemory"), null);
+    const recQuiz = ls.get(recordDe("recordQuiz"), null);
     juego.innerHTML = `
       <header class="titulo saludo-cab juegos-cab">
         <h1><span class="fino">Aprende</span><br>jugando</h1>
         <p class="sub-saludo">Repasa las especies con juegos. Cuentan para tu progreso.</p>
       </header>
+      <section class="secciones-juego">
+        <h2>¿Qué quieres repasar?</h2>
+        <div class="secciones-lista">${htmlSecciones()}</div>
+      </section>
       <div class="juegos">
+        <p class="jugando-con">Jugando con <b>${esc(opcionesGuardadas.grupo || "todas las especies")}</b> · ${especiesDeGrupo(opcionesGuardadas.grupo).length} especies</p>
         <button class="juego-tarjeta verde" data-juego="memory">
           <h2>Memory</h2>
           <p>Empareja cada foto con su nombre.</p>
@@ -1335,38 +1340,47 @@
         <button class="juego-tarjeta verde" data-juego="vf">
           <h2>¿Verdadero o falso?</h2>
           <p>10 afirmaciones sobre los rasgos de cada especie.</p>
-          <p class="record">${ls.get("recordVF", null) != null ? `Mejor puntuación: ${ls.get("recordVF")}/10` : "Aún sin puntuación"}</p>
+          <p class="record">${ls.get(recordDe("recordVF"), null) != null ? `Mejor puntuación: ${ls.get(recordDe("recordVF"))}/10` : "Aún sin puntuación"}</p>
           <span class="boton-giro"><span></span></span>
         </button>
         <button class="juego-tarjeta" data-juego="ordena">
           <h2>Ordena</h2>
           <p>Ordena especies por altura o por resistencia al frío.</p>
-          <p class="record">${ls.get("recordOrdena", null) != null ? `Mejor puntuación: ${ls.get("recordOrdena")}/5` : "Aún sin puntuación"}</p>
+          <p class="record">${ls.get(recordDe("recordOrdena"), null) != null ? `Mejor puntuación: ${ls.get(recordDe("recordOrdena"))}/5` : "Aún sin puntuación"}</p>
           <span class="boton-giro"><span></span></span>
         </button>
         <button class="juego-tarjeta verde" data-juego="conecta">
           <span class="nuevo">Nuevo</span>
           <h2>Conecta con hilos</h2>
           <p>Une cada foto o nombre con su pareja trazando un hilo.</p>
-          <p class="record">${ls.get("recordConecta", null) != null ? `Mejor puntuación: ${ls.get("recordConecta")}/15` : "Aún sin puntuación"}</p>
+          <p class="record">${ls.get(recordDe("recordConecta"), null) != null ? `Mejor puntuación: ${ls.get(recordDe("recordConecta"))}/15` : "Aún sin puntuación"}</p>
           <span class="boton-giro"><span></span></span>
         </button>
         <button class="juego-tarjeta" data-juego="misterio">
           <span class="nuevo">Nuevo</span>
           <h2>Foto misteriosa</h2>
           <p>La foto se va aclarando. ¡Adivínala cuanto antes!</p>
-          <p class="record">${ls.get("recordMisterio", null) != null ? `Mejor puntuación: ${ls.get("recordMisterio")} puntos` : "Aún sin puntuación"}</p>
+          <p class="record">${ls.get(recordDe("recordMisterio"), null) != null ? `Mejor puntuación: ${ls.get(recordDe("recordMisterio"))} puntos` : "Aún sin puntuación"}</p>
           <span class="boton-giro"><span></span></span>
         </button>
         <button class="juego-tarjeta verde" data-juego="escribe">
           <span class="nuevo">Nuevo</span>
           <h2>Escribe el nombre</h2>
           <p>Como en el examen: ves la foto y escribes el nombre.</p>
-          <p class="record">${ls.get("recordEscribe", null) != null ? `Mejor puntuación: ${ls.get("recordEscribe")}/8` : "Aún sin puntuación"}</p>
+          <p class="record">${ls.get(recordDe("recordEscribe"), null) != null ? `Mejor puntuación: ${ls.get(recordDe("recordEscribe"))}/8` : "Aún sin puntuación"}</p>
           <span class="boton-giro"><span></span></span>
         </button>
       </div>`;
     juego.onclick = (ev) => {
+      const s = ev.target.closest("[data-seccion]");
+      if (s) {
+        const x = $(".secciones-lista", juego).scrollLeft;
+        opcionesGuardadas.grupo = s.dataset.seccion;
+        ls.set("opcionesJuego", opcionesGuardadas);
+        menuJuegos();
+        $(".secciones-lista", juego).scrollLeft = x;
+        return;
+      }
       const b = ev.target.closest("[data-juego]");
       if (b) ({ memory: opcionesMemory, quiz: opcionesQuiz, vf: opcionesVF, ordena: opcionesOrdena, conecta: opcionesConecta, misterio: opcionesMisterio, escribe: opcionesEscribe })[b.dataset.juego]();
     };
@@ -1378,6 +1392,26 @@
     return `<div class="chips" data-opcion="${nombre}">${valores.map(([v, t]) => `<button data-v="${esc(v)}" class="${v === actual ? "activo" : ""}">${esc(t)}</button>`).join("")}</div>`;
   }
   function especiesDeGrupo(g) { return todasLasEspecies().filter((e) => enGrupo(e, g)); }
+  // Cada apartado guarda sus propios récords («Todas» usa los de siempre)
+  const recordDe = (base) => (opcionesGuardadas.grupo ? `${base}·${opcionesGuardadas.grupo}` : base);
+  function htmlSecciones() {
+    if (!grupos().includes(opcionesGuardadas.grupo)) { opcionesGuardadas.grupo = ""; ls.set("opcionesJuego", opcionesGuardadas); }
+    return [["", "Todas"], ...grupos().map((g) => [g, g])].map(([g, nombre]) => {
+      const es = especiesDeGrupo(g);
+      const sabidas = es.filter((e) => estaSabida(e.id)).length;
+      const portadaDe = (lista) => lista.find((e) => e.fotos?.planta);
+      const activa = g === opcionesGuardadas.grupo;
+      // «Todas»: mosaico con una foto de cada uno de los primeros apartados
+      const mosaico = grupos().slice(0, 4).map((x) => portadaDe(especiesDeGrupo(x))).filter(Boolean);
+      const portada = g ? portadaDe(es) : null;
+      return `<button class="seccion${activa ? " activa" : ""}" data-seccion="${esc(g)}" aria-pressed="${activa}">
+        ${g ? (portada ? htmlFoto(portada, "planta", "") : "") : `<div class="mosaico">${mosaico.map((e) => htmlFoto(e, "planta", "")).join("")}</div>`}
+        <b>${esc(nombre)}</b>
+        <small>${es.length} especies · ${sabidas} sabidas</small>
+        <span class="mini-barra"><span style="width:${es.length ? (sabidas / es.length) * 100 : 0}%"></span></span>
+      </button>`;
+    }).join("");
+  }
 
   function pantallaOpciones(titulo, extra, alEmpezar) {
     cabeceraJuego(true);
@@ -1476,9 +1510,9 @@
   function finMemory(movimientos, tiempo, pares) {
     pararTemporizador();
     marcarDiaEstudio();
-    const rec = ls.get("recordMemory", null);
+    const rec = ls.get(recordDe("recordMemory"), null);
     const nuevo = !rec || movimientos < rec.movimientos;
-    if (nuevo) ls.set("recordMemory", { movimientos, tiempo });
+    if (nuevo) ls.set(recordDe("recordMemory"), { movimientos, tiempo });
     if (nuevo) setTimeout(confeti, 250);
     juego.innerHTML = `
       <div class="resultado">
@@ -1559,9 +1593,9 @@
       if (ev.target.closest("[data-siguiente]")) {
         n++;
         if (n < preguntas.length) { pintar(); window.scrollTo(0, 0); return; }
-        const rec = ls.get("recordQuiz", null);
+        const rec = ls.get(recordDe("recordQuiz"), null);
         const nuevo = rec == null || puntos > rec;
-        if (nuevo) ls.set("recordQuiz", puntos);
+        if (nuevo) ls.set(recordDe("recordQuiz"), puntos);
         if ((nuevo && puntos > 0) || puntos === 10) setTimeout(confeti, 250);
         marcarDiaEstudio();
         juego.innerHTML = `
@@ -1682,7 +1716,7 @@
       if (ev.target.closest("[data-siguiente]")) {
         n++;
         if (n < preguntas.length) { pintar(); window.scrollTo(0, 0); }
-        else pantallaResultado(puntos, preguntas.length, "recordVF", empezarVF);
+        else pantallaResultado(puntos, preguntas.length, recordDe("recordVF"), empezarVF);
       }
     };
     cabeceraJuego(true);
@@ -1777,7 +1811,7 @@
       if (ev.target.closest("[data-siguiente]")) {
         n++;
         if (n < rondas.length) { pintar(); window.scrollTo(0, 0); }
-        else pantallaResultado(puntos, rondas.length, "recordOrdena", empezarOrdena);
+        else pantallaResultado(puntos, rondas.length, recordDe("recordOrdena"), empezarOrdena);
       }
     };
     cabeceraJuego(true);
@@ -1907,7 +1941,7 @@
         if (ev.target.closest("[data-siguiente]")) {
           ronda++;
           if (ronda < rondas) { pintarRonda(); window.scrollTo(0, 0); }
-          else pantallaResultado(puntos, rondas * porRonda, "recordConecta", empezarConecta);
+          else pantallaResultado(puntos, rondas * porRonda, recordDe("recordConecta"), empezarConecta);
         }
       };
     };
@@ -2005,7 +2039,7 @@
       if (ev.target.closest("[data-siguiente]")) {
         n++;
         if (n < preguntas.length) { pintar(); window.scrollTo(0, 0); }
-        else { parar(); pantallaResultado(puntos, preguntas.length * PASOS.length, "recordMisterio", empezarMisterio); }
+        else { parar(); pantallaResultado(puntos, preguntas.length * PASOS.length, recordDe("recordMisterio"), empezarMisterio); }
       }
     };
     cabeceraJuego(true);
@@ -2113,7 +2147,7 @@
       if (ev.target.closest("[data-siguiente]")) {
         n++;
         if (n < preguntas.length) { pintar(); window.scrollTo(0, 0); }
-        else { juego.onsubmit = null; pantallaResultado(puntos, preguntas.length, "recordEscribe", empezarEscribe); }
+        else { juego.onsubmit = null; pantallaResultado(puntos, preguntas.length, recordDe("recordEscribe"), empezarEscribe); }
       }
     };
     cabeceraJuego(true);
