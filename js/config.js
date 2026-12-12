@@ -15,7 +15,7 @@ window.CONFIG = {
    * Consola de Firebase → Configuración del proyecto → General.
    * Las reglas de seguridad están en firestore.rules.
    */
-  FIREBASE_PROYECTO: "",  // ID del proyecto, p. ej. "herbolario-1234"
+  FIREBASE_PROYECTO: "",  // ID del proyecto, p. ej. "herbario-1234"
   FIREBASE_KEY: "",       // "Clave de API web"
 
   /* Alternativa: Supabase (solo se usa si Firebase está vacío) */

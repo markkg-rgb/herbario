@@ -663,7 +663,7 @@
   function mostrarBienvenida() {
     const pasos = [
       `<div class="bv-logo"><svg viewBox="0 0 48 32"><use href="#i-logo"/></svg></div>
-       <h2><span class="fino">Te damos la bienvenida a</span><br>Herbolario</h2>
+       <h2><span class="fino">Te damos la bienvenida a</span><br>Herbario</h2>
        <p>Tu base de datos botánica para estudiar <b>Espais exteriors i jardineria</b>: especies, fichas completas, fotos y juegos para aprender cada día.</p>`,
       `<h2><span class="fino">Todo lo que</span><br>puedes hacer</h2>
        <ul class="bv-lista">
@@ -726,7 +726,7 @@
       return;
     }
     const reg = await navigator.serviceWorker.ready;
-    reg.showNotification("Herbolario", {
+    reg.showNotification("Herbario", {
       body: "¡Así te llegará el aviso! Hay una especie nueva esperándote. ¿Te la sabes?",
       icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: "recordatorio",
     });
@@ -740,16 +740,16 @@
     const inicio = `${hoy.getFullYear()}${d(hoy.getMonth() + 1)}${d(hoy.getDate())}T${d(hora)}0000`;
     const fin = `${hoy.getFullYear()}${d(hoy.getMonth() + 1)}${d(hoy.getDate())}T${d(hora)}1500`;
     const ics = [
-      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Herbolario//Recordatorio//ES", "CALSCALE:GREGORIAN",
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Herbario//Recordatorio//ES", "CALSCALE:GREGORIAN",
       "BEGIN:VEVENT",
       `UID:herbario-recordatorio-${Date.now()}@herbario`,
       `DTSTAMP:${hoy.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "")}`,
       `DTSTART:${inicio}`, `DTEND:${fin}`,
       "RRULE:FREQ=DAILY",
-      "SUMMARY:🌿 Herbolario: ¿te sabes la especie de hoy?",
+      "SUMMARY:🌿 Herbario: ¿te sabes la especie de hoy?",
       `DESCRIPTION:Abre la app y gira la tarjeta de la especie del día.\\n${url}`,
       `URL:${url}`,
-      "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:Herbolario: especie del día", "END:VALARM",
+      "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:Herbario: especie del día", "END:VALARM",
       "END:VEVENT", "END:VCALENDAR",
     ].join("\r\n");
     const a = document.createElement("a");
@@ -1222,14 +1222,14 @@
         </header>
         <div class="pdf-fotos">${fotos.map(([t, n]) => `<figure><img src="${esc(e.fotos[t])}" alt=""><figcaption>${n}</figcaption></figure>`).join("")}</div>
         ${seccionesFicha(e, true).map((s) => `<section><h2>${s.titulo}</h2>${s.html}</section>`).join("")}
-        <footer>Herbolario · Base de datos botánica — ${new Date().toLocaleDateString("es-ES")}</footer>
+        <footer>Herbario · Base de datos botánica — ${new Date().toLocaleDateString("es-ES")}</footer>
       </article>`;
     const imgs = $$("img", zona);
     Promise.all(imgs.map((i) => (i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; }))))
       .then(() => {
         document.title = `${e.nombres.ca} - ficha`;
         window.print();
-        document.title = "Herbolario · Base de datos botánica";
+        document.title = "Herbario · Base de datos botánica";
       });
   }
   window.addEventListener("afterprint", () => { $("#impresion").innerHTML = ""; });
@@ -2709,7 +2709,7 @@
     const blob = new Blob([JSON.stringify(datos, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `herbolario-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `herbario-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });

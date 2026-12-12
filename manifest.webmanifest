@@ -1,6 +1,6 @@
 {
-  "name": "Herbolario · Base de datos botánica",
-  "short_name": "Herbolario",
+  "name": "Herbario · Base de datos botánica",
+  "short_name": "Herbario",
   "description": "Base de datos botánica para estudiar: especie del día, herbario y juegos.",
   "lang": "es",
   "start_url": "./",
