@@ -5,7 +5,7 @@
  *  - Fotos: primero caché (se descargan todas al instalar).
  * Cambia VERSION cada vez que publiques cambios en las fotos.
  * ========================================================= */
-const VERSION = "herbario-v4"; // no cambiarla si no cambian las fotos: obliga a volver a descargarlas
+const VERSION = "herbario-v5"; // no cambiarla si no cambian las fotos: obliga a volver a descargarlas
 
 // Fotos de cada especie (planta y hoja siempre; además, las extra que tenga)
 const FOTOS = {
@@ -32,9 +32,18 @@ const FOTOS = {
   "olea-europaea": [], "cupressus-sempervirens": [], "quercus-robur": [], "fraxinus-excelsior": [], "alnus-glutinosa": [],
   "carpinus-betulus": [], "populus-nigra": [], "populus-alba": [], "betula-pendula": [], "salix-babylonica": [],
   "castanea-sativa": [], "fagus-sylvatica": [], "acer-campestre": [],
+  // 5 / Arbustos
+  "buxus-sempervirens": [], "laurus-nobilis": [], "viburnum-tinus": [], "pistacia-lentiscus": [], "photinia-fraseri": [],
+  "arbutus-unedo": [], "cotoneaster-lacteus": [], "pittosporum-tobira": [], "pittosporum-tenuifolium": [], "nandina-domestica": [],
+  "abelia-grandiflora": [], "berberis-vulgaris": [], "berberis-thunbergii": [], "nerium-oleander": [], "syringa-vulgaris": [],
+  "senecio-cineraria": [], "spartium-junceum": [], "cistus-albidus": [], "phragmites-australis": [],
+  // 6 / Entapizantes
+  "cynodon-dactylon": [], "zoysia-tenuifolia": [], "stenotaphrum-secundatum": [], "phyla-nodiflora": [], "dymondia-margaretae": [],
+  "sedum-spurium": [], "thymus-serpyllum": [], "vinca-minor": [], "dichondra-repens": [], "erigeron-karvinskianus": [],
+  "frankenia-laevis": [],
 };
 const PRECARGA = [
-  "./", "index.html", "css/estilos.css", "js/config.js", "js/datos.js", "js/creditos-arboles.js", "js/arboles.js", "js/creditos-bosque.js", "js/bosque.js", "js/app.js", "manifest.webmanifest",
+  "./", "index.html", "css/estilos.css", "js/config.js", "js/datos.js", "js/creditos-arboles.js", "js/arboles.js", "js/creditos-bosque.js", "js/bosque.js", "js/creditos-arbustos.js", "js/arbustos.js", "js/creditos-entapizantes.js", "js/entapizantes.js", "js/app.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png",
   ...Object.entries(FOTOS).flatMap(([id, extra]) => ["planta", "hoja", ...extra].map((t) => `img/${id}-${t}.jpg`)),
 ];

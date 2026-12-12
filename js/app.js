@@ -409,7 +409,11 @@
   }
   const porId = (id) => todasLasEspecies().find((e) => e.id === id);
   const porLatin = (lat) => todasLasEspecies().find((e) => norm(e.nombres.lat) === norm(lat));
-  const grupos = () => [...new Set(todasLasEspecies().map((e) => e.grupo).filter(Boolean))];
+  // Una especie puede estar en más de un apartado (p. ej. la heura: trepadora y entapizante)
+  const gruposDe = (e) => [e.grupo, ...(e.otrosGrupos || [])].filter(Boolean);
+  const enGrupo = (e, g) => !g || gruposDe(e).includes(g);
+  // Orden: el de los apartados principales (como en los PDF); los secundarios, al final si no existen
+  const grupos = () => { const es = todasLasEspecies(); return [...new Set([...es.map((e) => e.grupo).filter(Boolean), ...es.flatMap(gruposDe)])]; };
 
   /* ---------------- Fotos ---------------- */
   function htmlFoto(e, tipo, alt = "") {
@@ -861,7 +865,7 @@
 
     const terminos = norm(inpBuscar.value).trim().split(/\s+/).filter(Boolean);
     const lista = todasLasEspecies().filter((e) =>
-      (!filtros.grupo || e.grupo === filtros.grupo) &&
+      enGrupo(e, filtros.grupo) &&
       (!filtros.tipoHoja || e.tipoHoja === filtros.tipoHoja) &&
       (!filtros.follaje || e.follaje === filtros.follaje) &&
       (!filtros.autoctona || e.autoctona) &&
@@ -872,8 +876,12 @@
     if (!lista.length) { cont.innerHTML = `<p class="vacio">No hay especies que coincidan.</p>`; return; }
 
     const porGrupo = {};
-    lista.forEach((e) => (porGrupo[e.grupo || "Sin grupo"] ||= []).push(e));
-    cont.innerHTML = Object.entries(porGrupo).map(([g, es]) => `
+    lista.forEach((e) => {
+      const gs = filtros.grupo ? [filtros.grupo] : gruposDe(e);
+      (gs.length ? gs : ["Sin grupo"]).forEach((g) => (porGrupo[g] ||= []).push(e));
+    });
+    const orden = grupos();
+    cont.innerHTML = Object.entries(porGrupo).sort(([a], [b]) => (orden.indexOf(a) + 1 || 999) - (orden.indexOf(b) + 1 || 999)).map(([g, es]) => `
       <section class="grupo-lista">
         <h2>${esc(g)} <small>${es.length} especie${es.length === 1 ? "" : "s"}</small></h2>
         <div class="rejilla-plantas">
@@ -1369,7 +1377,7 @@
   function chipsOpcion(nombre, valores, actual) {
     return `<div class="chips" data-opcion="${nombre}">${valores.map(([v, t]) => `<button data-v="${esc(v)}" class="${v === actual ? "activo" : ""}">${esc(t)}</button>`).join("")}</div>`;
   }
-  function especiesDeGrupo(g) { return todasLasEspecies().filter((e) => !g || e.grupo === g); }
+  function especiesDeGrupo(g) { return todasLasEspecies().filter((e) => enGrupo(e, g)); }
 
   function pantallaOpciones(titulo, extra, alEmpezar) {
     cabeceraJuego(true);
